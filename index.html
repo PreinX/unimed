@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unimed - Caça-Palavras</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: #f4f8f7;
+    margin: 0;
+    padding: 20px;
+    text-align:center;
+}
+
+h1{
+    color:#00995D;
+}
+
+.container{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:30px;
+    margin-top:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(12,45px);
+    gap:3px;
+}
+
+.cell{
+    width:45px;
+    height:45px;
+    background:white;
+    border:1px solid #ccc;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    cursor:pointer;
+    user-select:none;
+    transition:.2s;
+}
+
+.cell:hover{
+    background:#dff5ea;
+}
+
+.selected{
+    background:#ffd54f;
+}
+
+.found{
+    background:#00995D !important;
+    color:white;
+}
+
+.sidebar{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    min-width:250px;
+    box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+
+.word{
+    padding:5px;
+    margin:3px 0;
+}
+
+.done{
+    text-decoration: line-through;
+    color:green;
+    font-weight:bold;
+}
+
+button{
+    margin-top:15px;
+    padding:10px 20px;
+    border:none;
+    background:#00995D;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#00794a;
+}
+
+#message{
+    margin-top:15px;
+    font-weight:bold;
+    color:#00995D;
+}
+</style>
+</head>
+<body>
+
+<h1>Caça-Palavras - Unimed</h1>
+<p>Selecione as letras de uma palavra e clique em "Verificar".</p>
+
+<div class="container">
+
+<div id="grid" class="grid"></div>
+
+<div class="sidebar">
+<h3>Palavras</h3>
+
+<div id="COOPERAR" class="word">COOPERAR</div>
+<div id="ATENDIMENTO" class="word">ATENDIMENTO</div>
+<div id="UNIMED" class="word">UNIMED</div>
+<div id="SAUDE" class="word">SAUDE</div>
+<div id="PREVENCAO" class="word">PREVENCAO</div>
+<div id="VIDA" class="word">VIDA</div>
+<div id="BEMESTAR" class="word">BEMESTAR</div>
+<div id="EQUIPE" class="word">EQUIPE</div>
+<div id="CUIDAR" class="word">CUIDAR</div>
+<div id="HUMANIZACAO" class="word">HUMANIZACAO</div>
+
+<button onclick="checkWord()">Verificar</button>
+<button onclick="clearSelection()">Limpar</button>
+
+<div id="message"></div>
+<h3 id="score">0 / 10</h3>
+
+</div>
+
+</div>
+
+<script>
+
+const puzzle = [
+["C","O","O","P","E","R","A","R","T","X","H","U"],
+["A","Z","W","K","L","M","N","O","I","P","U","M"],
+["T","E","N","D","I","M","E","N","T","O","M","A"],
+["U","N","I","M","E","D","Q","R","P","A","A","N"],
+["I","S","A","U","D","E","V","B","C","L","N","I"],
+["D","F","G","H","J","K","E","Q","R","I","I","Z"],
+["A","P","R","E","V","E","N","C","A","O","Z","A"],
+["R","T","Y","U","I","O","Q","W","E","A","A","C"],
+["V","I","D","A","P","L","K","J","H","G","C","A"],
+["B","E","M","E","S","T","A","R","F","X","A","O"],
+["N","M","E","Q","U","I","P","E","T","R","O","P"],
+["L","K","J","H","G","F","D","S","A","Q","P","Y"]
+];
+
+const words = [
+"COOPERAR",
+"ATENDIMENTO",
+"UNIMED",
+"SAUDE",
+"PREVENCAO",
+"VIDA",
+"BEMESTAR",
+"EQUIPE",
+"CUIDAR",
+"HUMANIZACAO"
+];
+
+const foundWords = new Set();
+let selection = [];
+
+const grid = document.getElementById('grid');
+
+puzzle.forEach((row,r)=>{
+    row.forEach((letter,c)=>{
+        const cell=document.createElement('div');
+        cell.className='cell';
+        cell.textContent=letter;
+
+        cell.addEventListener('click',()=>{
+
+            if(cell.classList.contains('found')) return;
+
+            cell.classList.toggle('selected');
+
+            if(cell.classList.contains('selected')){
+                selection.push({
+                    row:r,
+                    col:c,
+                    cell,
+                    letter
+                });
+            }else{
+                selection=selection.filter(
+                    item=>item.cell!==cell
+                );
+            }
+
+        });
+
+        grid.appendChild(cell);
+    });
+});
+
+function checkWord(){
+
+    let formed = selection
+        .map(x=>x.letter)
+        .join('');
+
+    let reverse = formed
+        .split('')
+        .reverse()
+        .join('');
+
+    let matched = words.find(
+        w => w===formed || w===reverse
+    );
+
+    if(matched){
+
+        if(!foundWords.has(matched)){
+
+            foundWords.add(matched);
+
+            selection.forEach(
+                x=>{
+                    x.cell.classList.remove('selected');
+                    x.cell.classList.add('found');
+                }
+            );
+
+            document
+            .getElementById(matched)
+            .classList.add('done');
+
+            document
+            .getElementById('message')
+            .innerText='✅ Palavra encontrada: '+matched;
+
+            document
+            .getElementById('score')
+            .innerText=
+                foundWords.size+' / 10';
+
+            if(foundWords.size===10){
+                document
+                .getElementById('message')
+                .innerText=
+                '🎉 Parabéns! Você encontrou todas as palavras!';
+            }
+
+        }
+
+    } else {
+
+        document
+        .getElementById('message')
+        .innerText='❌ Palavra não encontrada';
+
+        selection.forEach(
+            x=>x.cell.classList.remove('selected')
+        );
+    }
+
+    selection=[];
+
+}
+
+function clearSelection(){
+    selection.forEach(
+        x=>x.cell.classList.remove('selected')
+    );
+
+    selection=[];
+
+    document
+    .getElementById('message')
+    .innerText='';
+}
+
+</script>
+
+</body>
+</html>
